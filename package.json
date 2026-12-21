@@ -8,6 +8,7 @@
     "dev": "pnpm --parallel --filter @spend-lens/api --filter @spend-lens/web dev",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --filter=!@spend-lens/e2e test",
-    "e2e": "pnpm --filter @spend-lens/e2e e2e"
+    "e2e": "pnpm --filter @spend-lens/e2e e2e",
+    "seed": "pnpm --filter @spend-lens/seed seed"
   }
 }
