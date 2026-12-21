@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+coverage/
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/
