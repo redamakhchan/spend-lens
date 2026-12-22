@@ -245,12 +245,15 @@ test.describe('spend table', () => {
     });
 
     test('error: a message and Try again', async ({ page }) => {
-      let calls = 0;
-      await page.route(API, (route: Route) => (++calls === 1 ? route.fulfill({ status: 500, body: 'boom' }) : route.continue()));
+      // The API fails until it "recovers". (Not "only the first request": in development,
+      // React StrictMode mounts twice and Query cancels and repeats the first request.)
+      let apiDown = true;
+      await page.route(API, (route: Route) => (apiDown ? route.fulfill({ status: 500, body: 'boom' }) : route.continue()));
 
       await page.goto('/spend');
       await expect(page.getByRole('alert')).toHaveText(/Couldn't load invoice lines/);
 
+      apiDown = false;
       await page.getByRole('button', { name: 'Try again' }).click();
       await showing(page, 'Showing 1–50 of 200');
       await expect(page.getByRole('alert')).toHaveCount(0);

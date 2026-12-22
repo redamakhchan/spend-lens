@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 // Optional root .env (gitignored). Real env vars win.
 try {
@@ -12,7 +13,7 @@ const apiPort = Number(process.env.API_PORT ?? 3001);
 const webPort = Number(process.env.WEB_PORT ?? 5173);
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
     host,
     port: webPort,

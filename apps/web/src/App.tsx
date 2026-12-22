@@ -1,28 +1,30 @@
-import { useEffect, useState } from 'react';
-import { HealthResponse } from '@spend-lens/shared';
-import { ImportForm } from './ImportForm';
+import { NavLink, Route, Routes } from 'react-router';
+import { HomePage } from './HomePage';
+import { SpendPage } from './spend/SpendPage';
 
-type ApiStatus = 'checking' | 'ok' | 'down';
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  `rounded-md px-3 py-1.5 text-sm font-medium ${
+    isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+  }`;
 
 export function App() {
-  const [status, setStatus] = useState<ApiStatus>('checking');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/health', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
-      .then((body: unknown) => setStatus(HealthResponse.safeParse(body).success ? 'ok' : 'down'))
-      .catch(() => {
-        if (!controller.signal.aborted) setStatus('down');
-      });
-    return () => controller.abort();
-  }, []);
-
   return (
-    <main>
-      <h1>Spend Lens</h1>
-      <p role="status">API: {status}</p>
-      <ImportForm />
-    </main>
+    <div className="min-h-screen">
+      <header className="border-b border-slate-200 bg-white">
+        <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3">
+          <span className="mr-4 font-semibold tracking-tight">Spend Lens</span>
+          <NavLink to="/" end className={navClass}>
+            Import
+          </NavLink>
+          <NavLink to="/spend" className={navClass}>
+            Spend table
+          </NavLink>
+        </nav>
+      </header>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/spend" element={<SpendPage />} />
+      </Routes>
+    </div>
   );
 }
