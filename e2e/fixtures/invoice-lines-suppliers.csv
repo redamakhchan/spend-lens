@@ -1,0 +1,27 @@
+date,supplier_name,description,category,quantity,unit_price,amount,currency,business_unit
+2026-02-02,ACME Corp,Office furniture set,Office Supplies,1,1000.00,1000.00,USD,Operations
+2026-03-03,ACME Corp,Office furniture set,Office Supplies,1,1000.00,1000.00,USD,Operations
+2026-04-04,ACME Corp,Office furniture set,Office Supplies,1,1000.00,1000.00,USD,Operations
+2026-05-05,Acme Corporation,Ergonomic chairs,Office Supplies,2,600.00,1200.00,USD,Operations
+2026-06-06,Acme Corporation,Ergonomic chairs,Office Supplies,2,600.00,1200.00,USD,Operations
+2026-07-07,ACME corp.,Desk lamps,Office Supplies,1,150.00,150.00,USD,Operations
+2026-08-08,Northwind Traders,Steel sheet,Raw Materials,4,500.00,2000.00,USD,Manufacturing
+2026-09-09,Northwind Traders,Steel sheet,Raw Materials,4,500.00,2000.00,USD,Manufacturing
+2026-10-10,Vertex Computing Inc.,Laptop,IT Hardware,1,2000.00,2000.00,USD,IT
+2026-11-11,VERTEX COMPUTING INC,Workstation,IT Hardware,1,1800.00,1800.00,USD,IT
+2026-12-12,Meridian Consulting Group,Advisory days,Professional Services,1,1750.00,1750.00,USD,Finance
+2026-01-13,Meridian Consulting Group,Advisory days,Professional Services,1,1750.00,1750.00,USD,Finance
+2026-02-14,Meridian Consluting Group,Advisory day,Professional Services,1,1500.00,1500.00,USD,Finance
+2026-03-15,Globex Supplies,Paper cases,Office Supplies,7,200.00,1400.00,USD,Operations
+2026-04-16,Globex Supplies,Paper cases,Office Supplies,7,200.00,1400.00,USD,Operations
+2026-05-17,Initech Software,Annual licence,Software & SaaS,1,2600.00,2600.00,USD,IT
+2026-06-18,Umbrella Facilities,HVAC service,Facilities & Maintenance,1,1100.00,1100.00,USD,Operations
+2026-07-19,Umbrella Facilities,HVAC service,Facilities & Maintenance,1,1100.00,1100.00,USD,Operations
+2026-08-20,Stark Logistics,Pallet freight,Logistics & Freight,2,400.00,800.00,USD,Operations
+2026-09-21,Stark Logistics,Pallet freight,Logistics & Freight,2,400.00,800.00,USD,Operations
+2026-10-22,Wayne Office,Toner,Office Supplies,4,100.00,400.00,USD,Operations
+2026-11-23,Wayne Office,Toner,Office Supplies,4,100.00,400.00,USD,Operations
+2026-12-24,Wayne Office,Toner,Office Supplies,4,100.00,400.00,USD,Operations
+2026-01-25,Hooli Travel,Train ticket,Travel,1,300.00,300.00,USD,Sales
+2026-02-26,Hooli Travel,Train ticket,Travel,1,300.00,300.00,USD,Sales
+2026-03-27,Hooli Travel,Train ticket,Travel,1,300.00,300.00,USD,Sales
