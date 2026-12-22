@@ -30,7 +30,7 @@ export default defineConfig({
     { name: 'setup', testMatch: /data\.setup\.ts/ },
     {
       name: 'read',
-      testMatch: /(home|spend)\.spec\.ts/,
+      testMatch: /(home|spend|overview)\.spec\.ts/,
       dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'] },
     },

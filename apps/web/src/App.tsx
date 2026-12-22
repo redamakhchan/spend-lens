@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router';
 import { HomePage } from './HomePage';
+import { OverviewPage } from './overview/OverviewPage';
 import { SpendPage } from './spend/SpendPage';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -13,6 +14,9 @@ export function App() {
       <header className="border-b border-slate-200 bg-white">
         <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3">
           <span className="mr-4 font-semibold tracking-tight">Spend Lens</span>
+          <NavLink to="/overview" className={navClass}>
+            Overview
+          </NavLink>
           <NavLink to="/" end className={navClass}>
             Import
           </NavLink>
@@ -23,6 +27,7 @@ export function App() {
       </header>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/overview" element={<OverviewPage />} />
         <Route path="/spend" element={<SpendPage />} />
       </Routes>
     </div>
