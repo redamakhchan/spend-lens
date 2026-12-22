@@ -25,7 +25,7 @@ export default defineConfig({
   },
   // Imports replace all data, so the order matters:
   // setup loads the 200-row fixture → read-only tests run in parallel → cleanup (supplier merges,
-  // own fixture, one at a time) → import tests change the data. A failure skips the later projects.
+  // own fixture, one at a time) → classify (category suggestions, one at a time) → import tests change the data. A failure skips the later projects.
   projects: [
     { name: 'setup', testMatch: /data\.setup\.ts/ },
     {
@@ -43,9 +43,17 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
+      name: 'classify',
+      testMatch: /categorize\.spec\.ts/,
+      dependencies: ['cleanup'],
+      // Accepting a suggestion changes categories: one worker, each test re-imports its data.
+      workers: 1,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
       name: 'import',
       testMatch: /import\.spec\.ts/,
-      dependencies: ['cleanup'],
+      dependencies: ['classify'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],
