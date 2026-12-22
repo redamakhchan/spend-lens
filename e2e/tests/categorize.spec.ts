@@ -46,7 +46,7 @@ test.beforeAll(async ({ request }) => {
   const health = await res.json();
   expect(
     health.classifier,
-    'The API must use the keyword classifier for e2e tests: unset ANTHROPIC_API_KEY, OPENAI_API_KEY and CLASSIFIER for the dev API.',
+    'The e2e API must use the keyword classifier: playwright.config.ts forces it (E2E_API_ENV) and starts its own API, never the dev one.',
   ).toBe('keywords');
 });
 

@@ -9,9 +9,33 @@ try {
 // refusing, which stalls Playwright's server check. Set DEV_HOST=::1 there.
 const HOST = process.env.DEV_HOST ?? '127.0.0.1';
 const URL_HOST = HOST.includes(':') ? `[${HOST}]` : HOST;
-const API_PORT = Number(process.env.API_PORT ?? 3001);
-const WEB_PORT = Number(process.env.WEB_PORT ?? 5173);
 const CI = Boolean(process.env.CI);
+
+/*
+ * e2e tests run on their own stack, never on the dev servers: Playwright starts an API and a
+ * web server on their own ports, with their own database (`<name>_e2e`) and the keyword
+ * classifier forced. So `pnpm dev` can keep running (on Claude or OpenAI, with your data)
+ * while the tests replace all data and never reach a paid model.
+ */
+const API_PORT = Number(process.env.E2E_API_PORT ?? 3101);
+const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 5174);
+
+function e2eDatabaseUrl(): string {
+  if (process.env.E2E_DATABASE_URL) return process.env.E2E_DATABASE_URL;
+  if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL (see .env.example): the e2e database is <name>_e2e.');
+  const url = new URL(process.env.DATABASE_URL);
+  url.pathname = `${url.pathname}_e2e`;
+  return url.href;
+}
+
+/** What the e2e API runs with, over the root .env: the dev settings never leak in. */
+const E2E_API_ENV = {
+  API_PORT: String(API_PORT),
+  DATABASE_URL: e2eDatabaseUrl(),
+  CLASSIFIER: 'keywords',
+  ANTHROPIC_API_KEY: '',
+  OPENAI_API_KEY: '',
+};
 
 export default defineConfig({
   testDir: './tests',
@@ -57,17 +81,21 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
+  // Always started fresh (never reused), so a server left on these ports can't bring in other settings.
   webServer: [
     {
-      command: 'pnpm --filter @spend-lens/api start',
+      // Creates and migrates the e2e database (refused unless its name ends in _e2e), then starts the API.
+      command: 'pnpm --filter @spend-lens/api start:e2e',
       url: `http://${URL_HOST}:${API_PORT}/health`,
-      reuseExistingServer: !CI,
+      env: E2E_API_ENV,
+      reuseExistingServer: false,
       cwd: '..',
     },
     {
       command: 'pnpm --filter @spend-lens/web dev',
       url: `http://${URL_HOST}:${WEB_PORT}`,
-      reuseExistingServer: !CI,
+      env: { API_PORT: String(API_PORT), WEB_PORT: String(WEB_PORT) },
+      reuseExistingServer: false,
       cwd: '..',
     },
   ],

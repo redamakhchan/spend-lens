@@ -1,10 +1,9 @@
-import postgres from 'postgres';
 import type { TestProject } from 'vitest/node';
-import { createDb, runMigrations } from '../db/client';
+import { ensureDatabase } from '../db/ensure';
 
 /**
  * Tests run against a separate database next to the dev one (`<name>_test`), so
- * truncating tables never touches dev data. It is created if missing and migrated.
+ * truncating tables never touches dev data. It is created if missing and migrated (ensureDatabase).
  */
 export default async function setup(project: TestProject) {
   try {
@@ -12,26 +11,7 @@ export default async function setup(project: TestProject) {
   } catch {}
 
   const url = testDatabaseUrl();
-  const name = decodeURIComponent(url.pathname.slice(1));
-
-  const admin = postgres(url.href.replace(url.pathname, '/postgres'), { onnotice: () => {}, max: 1 });
-  try {
-    const [found] = await admin`select 1 from pg_database where datname = ${name}`;
-    if (!found) await admin.unsafe(`create database "${name.replaceAll('"', '""')}"`);
-  } catch (err) {
-    throw new Error(`Cannot reach Postgres for the test database. Is it running (docker compose up -d)?`, {
-      cause: err,
-    });
-  } finally {
-    await admin.end();
-  }
-
-  const { db, close } = createDb(url.href);
-  try {
-    await runMigrations(db);
-  } finally {
-    await close();
-  }
+  await ensureDatabase(url);
 
   project.provide('testDatabaseUrl', url.href);
 }
