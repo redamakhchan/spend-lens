@@ -38,6 +38,8 @@ export default defineConfig({
       name: 'cleanup',
       testMatch: /suppliers\.spec\.ts/,
       dependencies: ['read'],
+      // The tests share one database and change it: one worker, even with --repeat-each.
+      workers: 1,
       use: { ...devices['Desktop Chrome'] },
     },
     {

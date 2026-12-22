@@ -114,7 +114,7 @@ export async function undoSupplierMerge(db: Db, id: number): Promise<SupplierMer
       .where(and(inArray(supplierMergeLines.lineId, lineIds), gt(supplierMergeLines.mergeId, id)))
       .orderBy(desc(supplierMergeLines.mergeId))
       .limit(1);
-    if (later) throw new SupplierError(409, `Undo the later merge into ${later.into} first`);
+    if (later) throw new SupplierError(409, `Undo the later merge first (the merge into ${later.into})`);
 
     await tx.execute(sql`
       update ${invoiceLines} set supplier_name = ${supplierMergeLines.previousName}

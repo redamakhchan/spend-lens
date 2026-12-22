@@ -244,7 +244,7 @@ describe('POST /supplier-merges/:id/undo', () => {
 
     const refused = await undo(first.id);
     expect(refused.statusCode).toBe(409);
-    expect(ApiError.parse(refused.json()).message).toBe('Undo the later merge into ACME corp. first');
+    expect(ApiError.parse(refused.json()).message).toBe('Undo the later merge first (the merge into ACME corp.)');
 
     expect((await undo(second.id)).statusCode).toBe(200);
     expect((await undo(first.id)).statusCode).toBe(200);
