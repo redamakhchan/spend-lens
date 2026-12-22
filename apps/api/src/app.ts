@@ -3,6 +3,7 @@ import type { HealthResponse } from '@spend-lens/shared';
 import type { Db } from './db/client';
 import { importRoutes } from './imports/routes';
 import { overviewRoutes } from './overview/routes';
+import { savingsRoutes } from './savings/routes';
 import { spendRoutes } from './spend/routes';
 import { supplierRoutes } from './suppliers/routes';
 
@@ -20,6 +21,7 @@ export function buildApp({ db, ...opts }: AppOptions) {
   app.register(spendRoutes);
   app.register(overviewRoutes);
   app.register(supplierRoutes);
+  app.register(savingsRoutes);
 
   return app;
 }
