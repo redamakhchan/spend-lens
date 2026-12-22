@@ -13,7 +13,7 @@ Requires Node 22+, pnpm (`corepack enable`), Docker.
 ```bash
 pnpm install
 cp .env.example .env
-docker compose up -d
+docker compose up -d   # Postgres; needed by pnpm dev and pnpm test
 pnpm dev            # web on http://127.0.0.1:5173, api on :3001
 pnpm typecheck && pnpm test && pnpm e2e
 ```
