@@ -23,7 +23,24 @@ export default defineConfig({
     baseURL: `http://${URL_HOST}:${WEB_PORT}`,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Imports replace all data, so the order matters:
+  // setup loads the 200-row fixture → read-only tests run in parallel → import tests change the data.
+  // A failure in `read` skips `import`.
+  projects: [
+    { name: 'setup', testMatch: /data\.setup\.ts/ },
+    {
+      name: 'read',
+      testMatch: /(home|spend)\.spec\.ts/,
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'import',
+      testMatch: /import\.spec\.ts/,
+      dependencies: ['read'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
   webServer: [
     {
       command: 'pnpm --filter @spend-lens/api start',
