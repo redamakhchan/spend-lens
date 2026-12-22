@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { HealthResponse } from '@spend-lens/shared';
+import { ImportForm } from './ImportForm';
 
 type ApiStatus = 'checking' | 'ok' | 'down';
 
@@ -21,6 +22,7 @@ export function App() {
     <main>
       <h1>Spend Lens</h1>
       <p role="status">API: {status}</p>
+      <ImportForm />
     </main>
   );
 }
