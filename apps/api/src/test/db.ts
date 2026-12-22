@@ -8,7 +8,7 @@ import { createDb, type Db } from '../db/client';
  */
 export function useTestDb(): Db {
   const { db, close } = createDb(inject('testDatabaseUrl'));
-  beforeEach(() => db.execute(sql`truncate table invoice_lines, imports restart identity cascade`));
+  beforeEach(() => db.execute(sql`truncate table supplier_merge_lines, supplier_merges, invoice_lines, imports restart identity cascade`));
   afterAll(close);
   return db;
 }

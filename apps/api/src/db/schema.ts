@@ -1,4 +1,4 @@
-import { char, date, integer, numeric, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { char, date, index, integer, numeric, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 /** One row per import. Imports replace each other, so this holds only the latest. */
 export const imports = pgTable('imports', {
@@ -29,3 +29,33 @@ export const invoiceLines = pgTable('invoice_lines', {
   currency: char({ length: 3 }).notNull(),
   businessUnit: text().notNull(),
 });
+
+/**
+ * One row per supplier merge that has not been undone. A merge rewrites supplier_name on its
+ * lines; undoing it puts each line's previous name back and deletes the row. Imports replace
+ * all data, so they empty this table too.
+ */
+export const supplierMerges = pgTable('supplier_merges', {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  intoName: text().notNull(),
+  createdAt: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+});
+
+/** Each line a merge rewrote, with the name it had before: what undo restores. */
+export const supplierMergeLines = pgTable(
+  'supplier_merge_lines',
+  {
+    mergeId: integer()
+      .notNull()
+      .references(() => supplierMerges.id, { onDelete: 'cascade' }),
+    lineId: integer()
+      .notNull()
+      .references(() => invoiceLines.id, { onDelete: 'cascade' }),
+    previousName: text().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.mergeId, t.lineId] }),
+    // Undo asks "has a later merge touched any of these lines?": looked up by line.
+    index().on(t.lineId),
+  ],
+);
