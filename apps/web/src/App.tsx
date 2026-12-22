@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from 'react-router';
+import { CategorizePage } from './categorize/CategorizePage';
 import { HomePage } from './HomePage';
 import { OverviewPage } from './overview/OverviewPage';
 import { SavingsPage } from './savings/SavingsPage';
@@ -31,6 +32,9 @@ export function App() {
           <NavLink to="/savings" className={navClass}>
             Savings
           </NavLink>
+          <NavLink to="/categorize" className={navClass}>
+            Categorize
+          </NavLink>
         </nav>
       </header>
       <Routes>
@@ -39,6 +43,7 @@ export function App() {
         <Route path="/spend" element={<SpendPage />} />
         <Route path="/suppliers" element={<SuppliersPage />} />
         <Route path="/savings" element={<SavingsPage />} />
+        <Route path="/categorize" element={<CategorizePage />} />
       </Routes>
     </div>
   );

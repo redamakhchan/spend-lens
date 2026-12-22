@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { useTestDb } from '../test/db';
-import { imports, invoiceLines } from './schema';
+import { categorySuggestions, imports, invoiceLines } from './schema';
 
 const db = useTestDb();
 
@@ -56,5 +56,37 @@ describe('database schema', () => {
     await expect(
       db.insert(invoiceLines).values({ ...line, importId: 999 }),
     ).rejects.toThrow();
+  });
+
+  describe('category suggestions', () => {
+    const suggestion = { description: 'Train ticket', category: 'Travel', confidence: '0.75', source: 'keywords' };
+    /** The constraint Postgres names when it refuses a write (drizzle wraps the driver error). */
+    const refusedBy = async (write: Promise<unknown>) => {
+      const error = await write.then(() => null, (e: unknown) => e as { cause?: { constraint_name?: string } });
+      return error?.cause?.constraint_name ?? 'not refused';
+    };
+
+    it('starts pending, keeps the confidence exact and records when it was made', async () => {
+      const [row] = await db.insert(categorySuggestions).values(suggestion).returning();
+      expect(row).toMatchObject({ ...suggestion, status: 'pending' });
+      expect(Date.parse(row!.createdAt)).toBeGreaterThan(Date.now() - 60_000);
+    });
+
+    it('holds one suggestion per description', async () => {
+      await db.insert(categorySuggestions).values(suggestion);
+      expect(await refusedBy(db.insert(categorySuggestions).values({ ...suggestion, category: 'Marketing' }))).toBe(
+        'category_suggestions_description_unique',
+      );
+    });
+
+    it('refuses a confidence outside 0–1, an unknown source or an unknown status', async () => {
+      const insert = (values: Partial<typeof categorySuggestions.$inferInsert>) =>
+        refusedBy(db.insert(categorySuggestions).values({ ...suggestion, ...values }));
+      expect(await insert({ confidence: '1.01' })).toBe('category_suggestions_confidence_check');
+      expect(await insert({ confidence: '-0.01' })).toBe('category_suggestions_confidence_check');
+      expect(await insert({ source: 'gemini' })).toBe('category_suggestions_source_check');
+      expect(await insert({ status: 'maybe' })).toBe('category_suggestions_status_check');
+      expect(await insert({ confidence: '1.00', source: 'openai', status: 'rejected' })).toBe('not refused');
+    });
   });
 });

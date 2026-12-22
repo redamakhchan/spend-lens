@@ -2,10 +2,10 @@
 
 Procurement spend explorer. TypeScript monorepo (pnpm workspaces).
 
-- `apps/web`: React + Vite front end; routes `/` (health, CSV import), `/overview` (totals, charts; Recharts), `/spend` (table; all state in the URL, parsed with the shared `SpendQuery`), `/suppliers` (duplicate-name groups, merge and undo) and `/savings` (tail spend, price differences)
-- `apps/api`: Fastify API (`buildApp()` in `src/app.ts`, listener in `src/server.ts`)
+- `apps/web`: React + Vite front end; routes `/` (health, CSV import), `/overview` (totals, charts; Recharts), `/spend` (table; all state in the URL, parsed with the shared `SpendQuery`), `/suppliers` (duplicate-name groups, merge and undo), `/savings` (tail spend, price differences) and `/categorize` (category suggestions, accept and reject)
+- `apps/api`: Fastify API (`buildApp({ db, classifier? })` in `src/app.ts`, listener in `src/server.ts`)
 - `packages/shared`: Zod schemas and types used by web and api (exported as TS source, no build)
-- `e2e`: Playwright tests; its config starts both apps
+- `e2e`: Playwright tests; its config starts its own API (3101) and web (5174) on a `<db>_e2e` database, never the dev servers
 
 ## Commands
 - `cp .env.example .env` once. On WSL with `networkingMode=mirrored` set `DEV_HOST=::1`
@@ -15,10 +15,11 @@ Procurement spend explorer. TypeScript monorepo (pnpm workspaces).
 - `pnpm typecheck`, `pnpm test` (Vitest), `pnpm e2e` (Playwright)
 - `pnpm test` needs Postgres up: API tests use a separate `<db>_test` database, created and migrated automatically
 - DB schema: `apps/api/src/db/schema.ts` (Drizzle). After changing it, `pnpm --filter @spend-lens/api db:generate` and commit the SQL in `apps/api/drizzle/`; the API runs migrations on start
+- Category suggestions (`apps/api/src/classification/`): keyword rules unless a key is set. `ANTHROPIC_API_KEY` → Claude (`SUGGESTION_MODEL`, default `claude-haiku-5-5`); `OPENAI_API_KEY` → OpenAI (`OPENAI_MODEL`, default `gpt-6-luna`); both → Claude; `CLASSIFIER=keywords|claude|openai` overrides. Restart the API after changing them; `/health` names the one in use. Tests never call a live model: fake clients, mocked routes, and e2e forces keywords
 - `pnpm seed`: write `data/invoice-lines.csv` (20,000 deterministic lines)
 - One unit test: `pnpm --filter @spend-lens/api exec vitest run -t "health"`
 - One e2e test: `pnpm e2e -g "home page"`; debug with `pnpm e2e --ui` or `--trace on`
-- e2e projects run in order: `setup` (imports `e2e/fixtures/invoice-lines-200.csv`) → `read` (home, spend, overview, savings) → `cleanup` (supplier merges; re-imports its own fixture per test, one worker) → `import` (replaces data). Locally e2e reuses the dev servers, so it **replaces your dev data**; restore with `pnpm seed` and re-import `data/invoice-lines.csv`
+- e2e projects run in order: `setup` (imports `e2e/fixtures/invoice-lines-200.csv`) → `read` (home, spend, overview, savings) → `cleanup` (supplier merges; re-imports its own fixture per test, one worker) → `classify` (category suggestions; re-imports the fixture per test, one worker) → `import` (replaces data). They change only the e2e database, so `pnpm dev` and its data are untouched (ports and database: `E2E_API_PORT`, `E2E_WEB_PORT`, `E2E_DATABASE_URL`)
 
 ## Rules
 - Work from the ticket's acceptance criteria. Propose a plan before writing code.

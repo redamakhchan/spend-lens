@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { centsToMoney, InvoiceLineFields, moneyToCents, type CurrencyCode } from './invoice-line';
 import { CurrencyTotal, type MoneySum } from './overview';
+import { textWords } from './text';
 
 /** Legal-form words dropped from the end of a name before comparing. */
 export const LEGAL_SUFFIXES = [
@@ -29,14 +30,7 @@ const SUFFIXES: ReadonlySet<string> = new Set(LEGAL_SUFFIXES);
  *   "Cloud Nine Platforms Inc.", "Cloudnine Platforms Inc." → "cloudnineplatforms"
  */
 export function supplierKey(name: string): string {
-  const words = name
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^\p{L}\p{N}\s]/gu, '')
-    .split(/\s+/)
-    .filter(Boolean);
+  const words = textWords(name);
   while (words.length > 1 && SUFFIXES.has(words.at(-1)!)) words.pop();
   // A name made only of punctuation keeps its own (lowercased) spelling as its key.
   return words.length > 0 ? words.join('') : name.trim().toLowerCase();

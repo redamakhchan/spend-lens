@@ -1,13 +1,15 @@
 import { generateInvoiceLines } from '@spend-lens/seed';
 import { count, eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { imports, invoiceLines, supplierMergeLines, supplierMerges } from '../db/schema';
+import { categorySuggestions, imports, invoiceLines, supplierMergeLines, supplierMerges } from '../db/schema';
 import { useTestDb } from '../test/db';
 import { replaceImport } from './store';
 
 const db = useTestDb();
 const LINES = generateInvoiceLines({ seed: 42, count: 20 });
-const rows = async (table: typeof imports | typeof invoiceLines | typeof supplierMerges | typeof supplierMergeLines) =>
+const rows = async (
+  table: typeof imports | typeof invoiceLines | typeof supplierMerges | typeof supplierMergeLines | typeof categorySuggestions,
+) =>
   (await db.select({ n: count() }).from(table))[0]!.n;
 
 describe('replaceImport', () => {
@@ -29,6 +31,19 @@ describe('replaceImport', () => {
 
     expect(await rows(supplierMerges)).toBe(0);
     expect(await rows(supplierMergeLines)).toBe(0);
+    expect(await rows(invoiceLines)).toBe(LINES.length);
+  });
+
+  it('also clears category suggestions: a new import starts with none, rejected ones included', async () => {
+    await replaceImport(db, { filename: 'a.csv', lines: LINES, rejected: 0 });
+    await db.insert(categorySuggestions).values([
+      { description: 'Train ticket', category: 'Travel', confidence: '1.00', source: 'keywords' },
+      { description: 'Hotel', category: 'Travel', confidence: '1.00', source: 'keywords', status: 'rejected' },
+    ]);
+
+    await replaceImport(db, { filename: 'b.csv', lines: LINES, rejected: 0 });
+
+    expect(await rows(categorySuggestions)).toBe(0);
     expect(await rows(invoiceLines)).toBe(LINES.length);
   });
 });
