@@ -39,13 +39,13 @@ export function useSupplierMerges() {
 
 /**
  * A merge or undo rewrites supplier names, so everything that shows them is refetched:
- * the groups, the merge history, the overview's top 10 and the spend table.
+ * the groups, the merge history, the overview's top 10, the spend table and the savings view.
  */
 function useRefreshAfterChange() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all(
-      [['supplier-groups'], ['supplier-merges'], ['overview'], ['invoice-lines']].map((queryKey) =>
+      [['supplier-groups'], ['supplier-merges'], ['overview'], ['invoice-lines'], ['savings']].map((queryKey) =>
         queryClient.invalidateQueries({ queryKey }),
       ),
     );

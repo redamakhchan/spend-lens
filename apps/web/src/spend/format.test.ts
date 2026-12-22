@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCount, formatMoney } from './format';
+import { formatCount, formatMoney, formatShare } from './format';
 
 describe('formatMoney', () => {
   it.each([
@@ -21,5 +21,17 @@ describe('formatMoney', () => {
 describe('formatCount', () => {
   it('groups thousands', () => {
     expect(formatCount(20000)).toBe('20,000');
+  });
+});
+
+describe('formatShare', () => {
+  it.each([
+    [0.6378, '63.8%'],
+    [0.19, '19.0%'],
+    [0.0336, '3.4%'],
+    [0, '0.0%'],
+    [1, '100.0%'],
+  ])('formats %s as %s', (fraction, expected) => {
+    expect(formatShare(fraction)).toBe(expected);
   });
 });

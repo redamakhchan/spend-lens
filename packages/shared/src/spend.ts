@@ -40,16 +40,17 @@ const optionalText = (max: number) =>
     .transform((s) => (s === '' ? undefined : s))
     .optional();
 
-/** A money filter accepts "100", "100.5" or "100.50" and normalises it to "100.50". */
-const moneyFilter = z
+/** A typed amount: accepts "100", "100.5" or "100.50" and normalises it to "100.50". */
+export const MoneyInput = z
   .string()
   .trim()
   .regex(/^\d{1,12}(\.\d{1,2})?$/, { error: 'Expected an amount such as 100 or 99.50' })
   .transform((s): Money => {
     const [whole, frac = ''] = s.split('.');
     return `${BigInt(whole!)}.${frac.padEnd(2, '0')}`;
-  })
-  .optional();
+  });
+
+const moneyFilter = MoneyInput.optional();
 
 /** One rule per query parameter. Each reads the raw URL string. */
 export const SpendQueryFields = {

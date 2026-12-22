@@ -1,19 +1,10 @@
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { categoryFilter, spendHref, TOP_SUPPLIERS, type Overview } from '@spend-lens/shared';
-import { ErrorPanel, Panel } from '../ui';
+import { Card, ErrorPanel, Panel } from '../ui';
 import { formatCount, formatMoney } from '../spend/format';
 import { RankedBars, type RankedRow } from './RankedBars';
 import { useOverview, useOverviewUrl } from './useOverview';
-
-function Card({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <section aria-label={label} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{children}</p>
-    </section>
-  );
-}
 
 function Skeleton() {
   return (

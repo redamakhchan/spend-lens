@@ -32,3 +32,13 @@ export function ErrorPanel({ title, onRetry }: { title: string; onRetry: () => v
     </div>
   );
 }
+
+/** A headline number, named for screen readers and tests by its label. */
+export function Card({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section aria-label={label} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{children}</p>
+    </section>
+  );
+}
