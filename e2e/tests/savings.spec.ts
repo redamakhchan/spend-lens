@@ -220,8 +220,8 @@ test.describe('savings', () => {
 
   test('hides the year and currency pickers when the data has one of each', async ({ page }) => {
     await open(page);
-    await expect(page.getByLabel('Year')).toHaveCount(0);
-    await expect(page.getByLabel('Currency')).toHaveCount(0);
+    await expect(page.getByLabel('Year', { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel('Currency', { exact: true })).toHaveCount(0);
   });
 
   test('with several years: a picker, kept in the URL, sent to both sections', async ({ page }) => {
@@ -241,16 +241,16 @@ test.describe('savings', () => {
     });
 
     await open(page);
-    await expect(page.getByLabel('Year')).toHaveValue('2026');
+    await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2026');
     await expect(region(tail(page), 'Tail spend total')).toContainText('$100.00');
 
-    await page.getByLabel('Year').selectOption('2025');
+    await page.getByLabel('Year', { exact: true }).selectOption('2025');
     await expect(page).toHaveURL(/\/savings\?year=2025$/);
     await expect(region(tail(page), 'Tail spend total')).toContainText('$25.00');
     expect(requested).toEqual(expect.arrayContaining(['tail:2025', 'prices:2025']));
 
     await page.reload();
-    await expect(page.getByLabel('Year')).toHaveValue('2025');
+    await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2025');
     await expect(region(tail(page), 'Tail spend total')).toContainText('$25.00');
   });
 

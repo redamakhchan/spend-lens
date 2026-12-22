@@ -17,3 +17,8 @@ export function formatMoney(amount: Money, currency: string): string {
 }
 
 export const formatCount = (n: number) => countFormat.format(n);
+
+const shareFormat = new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** 0.6378 → "63.8%". For shares of spend, which are ratios for display, not money. */
+export const formatShare = (fraction: number) => shareFormat.format(fraction);
