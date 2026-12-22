@@ -4,8 +4,11 @@ import { DEFAULT_SPEND_QUERY, toSpendSearch, UNCATEGORIZED, type CategoryFilter,
 
 export const TOP_SUPPLIERS = 10;
 
-/** GET /overview query. Strict, for the API: a malformed currency is a 400. */
-export const OverviewQuery = z.strictObject({
+/**
+ * GET /overview query, for the API: a malformed currency is a 400. Unknown parameters are
+ * ignored (as on /invoice-lines), so a shared link with e.g. utm_source still works.
+ */
+export const OverviewQuery = z.object({
   /** Omitted: the currency with the largest total. */
   currency: CurrencyCode.optional(),
 });

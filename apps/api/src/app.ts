@@ -2,6 +2,7 @@ import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { HealthResponse } from '@spend-lens/shared';
 import type { Db } from './db/client';
 import { importRoutes } from './imports/routes';
+import { overviewRoutes } from './overview/routes';
 import { spendRoutes } from './spend/routes';
 
 export interface AppOptions extends FastifyServerOptions {
@@ -16,6 +17,7 @@ export function buildApp({ db, ...opts }: AppOptions) {
   app.get<{ Reply: HealthResponse }>('/health', async () => ({ status: 'ok' }));
   app.register(importRoutes);
   app.register(spendRoutes);
+  app.register(overviewRoutes);
 
   return app;
 }

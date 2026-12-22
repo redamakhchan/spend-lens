@@ -21,8 +21,8 @@ describe('OverviewQuery (strict, for the API)', () => {
     expect(OverviewQuery.safeParse({ currency }).success).toBe(false);
   });
 
-  it('refuses unknown parameters', () => {
-    expect(OverviewQuery.safeParse({ currency: 'USD', page: '2' }).success).toBe(false);
+  it('ignores unknown parameters, like SpendQuery', () => {
+    expect(OverviewQuery.parse({ currency: 'USD', utm_source: 'newsletter' })).toEqual({ currency: 'USD' });
   });
 });
 
