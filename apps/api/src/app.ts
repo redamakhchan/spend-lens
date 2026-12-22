@@ -4,6 +4,7 @@ import type { Db } from './db/client';
 import { importRoutes } from './imports/routes';
 import { overviewRoutes } from './overview/routes';
 import { spendRoutes } from './spend/routes';
+import { supplierRoutes } from './suppliers/routes';
 
 export interface AppOptions extends FastifyServerOptions {
   /** Database handle; tests pass one for the test database. */
@@ -18,6 +19,7 @@ export function buildApp({ db, ...opts }: AppOptions) {
   app.register(importRoutes);
   app.register(spendRoutes);
   app.register(overviewRoutes);
+  app.register(supplierRoutes);
 
   return app;
 }

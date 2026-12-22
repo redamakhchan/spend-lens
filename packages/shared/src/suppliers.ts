@@ -160,6 +160,10 @@ export const SupplierMergeRequest = z
   });
 export type SupplierMergeRequest = z.infer<typeof SupplierMergeRequest>;
 
+/** POST /supplier-merges/:id/undo path parameters. */
+export const SupplierMergeParams = z.object({ id: z.coerce.number().int().positive().max(2_147_483_647) });
+export type SupplierMergeParams = z.infer<typeof SupplierMergeParams>;
+
 export const SupplierMerge = z.object({
   id: z.number().int().positive(),
   into: SupplierName,
