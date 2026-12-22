@@ -1,7 +1,7 @@
 import type { InvoiceLine } from '@spend-lens/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../db/client';
-import { imports, invoiceLines, supplierMergeLines, supplierMerges } from '../db/schema';
+import { categorySuggestions, imports, invoiceLines, supplierMergeLines, supplierMerges } from '../db/schema';
 
 /** 1,000 rows × 11 columns stays far under Postgres's 65,535 parameters per statement. */
 const BATCH_SIZE = 1_000;
@@ -16,11 +16,12 @@ export async function replaceImport(
 ): Promise<number> {
   return db.transaction(async (tx) => {
     // No RESTART IDENTITY: import ids keep counting up, so an old id is never reused.
-    // Supplier merges belong to the lines they rewrote, so a new import starts with none.
+    // Supplier merges and category suggestions belong to the lines they describe, so a new
+    // import starts with none.
     // (Postgres refuses to truncate a table that another table's foreign key points at, so
     // every table in the chain is named here; no CASCADE, so a new table can't be emptied
     // by accident.)
-    await tx.execute(sql`truncate table ${supplierMergeLines}, ${supplierMerges}, ${invoiceLines}, ${imports}`);
+    await tx.execute(sql`truncate table ${categorySuggestions}, ${supplierMergeLines}, ${supplierMerges}, ${invoiceLines}, ${imports}`);
 
     const [created] = await tx
       .insert(imports)

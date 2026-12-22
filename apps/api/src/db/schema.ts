@@ -1,4 +1,6 @@
-import { char, date, index, integer, numeric, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { CLASSIFIER_KINDS } from '@spend-lens/shared';
+import { sql } from 'drizzle-orm';
+import { char, check, date, index, integer, numeric, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 /** One row per import. Imports replace each other, so this holds only the latest. */
 export const imports = pgTable('imports', {
@@ -57,5 +59,33 @@ export const supplierMergeLines = pgTable(
     primaryKey({ columns: [t.mergeId, t.lineId] }),
     // Undo asks "has a later merge touched any of these lines?": looked up by line.
     index().on(t.lineId),
+  ],
+);
+
+/** Suggestion states: accept sets the category on the lines, reject just records the "no". */
+export const SUGGESTION_STATUSES = ['pending', 'accepted', 'rejected'] as const;
+
+const inList = (values: readonly string[]) => sql.raw(values.map((v) => `'${v}'`).join(', '));
+
+/**
+ * One suggested category per uncategorized description (lines with the same description get
+ * the same suggestion). A run adds rows only for descriptions that have none, so a rejected
+ * suggestion is not suggested again. Imports replace all data, so they empty this table too.
+ */
+export const categorySuggestions = pgTable(
+  'category_suggestions',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    description: text().notNull().unique(),
+    category: text().notNull(),
+    confidence: numeric({ precision: 3, scale: 2 }).notNull(),
+    source: text().notNull(),
+    status: text().notNull().default('pending'),
+    createdAt: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('category_suggestions_confidence_check', sql`${t.confidence} between 0 and 1`),
+    check('category_suggestions_source_check', sql`${t.source} in (${inList(CLASSIFIER_KINDS)})`),
+    check('category_suggestions_status_check', sql`${t.status} in (${inList(SUGGESTION_STATUSES)})`),
   ],
 );
