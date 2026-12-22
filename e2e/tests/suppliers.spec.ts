@@ -180,6 +180,20 @@ test.describe('supplier cleanup', () => {
     await expect(vertex.getByRole('button', { name: /^Merge/ })).toBeDisabled();
   });
 
+  test('the kept name is always a ticked one, even after unticking every name', async ({ page }) => {
+    await openSuppliers(page);
+    const acme = group(page, 'ACME Corp');
+    for (const name of ['ACME Corp', 'Acme Corporation', 'ACME corp.']) await include(page, name).uncheck();
+    await expect(acme.getByRole('radio', { checked: true })).toHaveCount(0);
+    await expect(acme.getByRole('button', { name: /^Merge/ })).toBeDisabled();
+
+    await include(page, 'Acme Corporation').check();
+    await include(page, 'ACME Corp').check();
+    await expect(keep(page, 'Acme Corporation')).toBeChecked();
+    await acme.getByRole('button', { name: 'Merge 2 names into Acme Corporation', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Merged 2 names into Acme Corporation (5 lines)' })).toBeVisible();
+  });
+
   test('a merge that a later merge built on must wait for that one to be undone', async ({ page }) => {
     await mergeAcmePair(page); // ACME Corp + Acme Corporation → ACME Corp
     await group(page, 'ACME Corp').getByRole('button', { name: 'Merge 2 names into ACME Corp', exact: true }).click(); // + ACME corp.

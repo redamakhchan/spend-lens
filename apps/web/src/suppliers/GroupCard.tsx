@@ -23,15 +23,22 @@ export function GroupCard({
 
   const chosen = group.names.map((n) => n.name).filter((name) => included.has(name));
 
+  // The kept name is always a ticked one: the chosen radio while it's ticked, otherwise the first
+  // ticked name (none when nothing is ticked). Derived, so no sequence of clicks can leave it unticked.
+  const into = included.has(kept) ? kept : chosen[0];
+
   const toggle = (name: string, on: boolean) => {
     const next = new Set(included);
     if (on) next.add(name);
     else next.delete(name);
     setIncluded(next);
-    // Leaving out the kept name hands "keep" to the first name still ticked.
     if (!on && name === kept) {
+      // Leaving out the kept name hands "keep" to the first name still ticked.
       const first = group.names.find((n) => next.has(n.name));
       if (first) setKept(first.name);
+    } else if (on && !included.has(kept)) {
+      // Nothing ticked was kept (every name had been left out): keep the first one ticked again.
+      setKept(name);
     }
   };
 
@@ -79,7 +86,7 @@ export function GroupCard({
                   type="radio"
                   name={`keep-${group.key}`}
                   aria-label={`Keep ${n.name}`}
-                  checked={kept === n.name}
+                  checked={into === n.name}
                   onChange={() => keep(n.name)}
                   className="size-4 accent-teal-700"
                 />
@@ -95,11 +102,11 @@ export function GroupCard({
       <div className="mt-4 flex justify-end">
         <button
           type="button"
-          disabled={busy || chosen.length < 2}
-          onClick={() => onMerge(chosen, kept)}
+          disabled={busy || chosen.length < 2 || !into}
+          onClick={() => into && onMerge(chosen, into)}
           className={primaryButtonClass}
         >
-          Merge {chosen.length} names into {kept}
+          Merge {chosen.length} names{into ? ` into ${into}` : ''}
         </button>
       </div>
     </section>
