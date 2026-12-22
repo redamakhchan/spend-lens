@@ -5,3 +5,5 @@ export * from './spend';
 export * from './overview';
 export * from './suppliers';
 export * from './savings';
+export * from './text';
+export * from './classification';
