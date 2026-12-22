@@ -1,27 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ApiError,
   SupplierGroups,
   SupplierMerge,
   SupplierMerges,
   type SupplierMergeRequest,
 } from '@spend-lens/shared';
-
-async function request<T>(url: string, parse: (body: unknown) => T, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  const body: unknown = await res.json().catch(() => null);
-  if (!res.ok) {
-    // The API explains refusals (404, 409, 400); show its message when there is one.
-    const error = ApiError.safeParse(body);
-    throw new Error(error.success ? error.data.message : `HTTP ${res.status}`);
-  }
-  return parse(body);
-}
-
-const post = (body?: object): RequestInit =>
-  body === undefined
-    ? { method: 'POST' }
-    : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+import { post, request } from '../api';
 
 export function useSupplierGroups() {
   return useQuery({

@@ -152,6 +152,14 @@ test.describe('categorize', () => {
     await expect(categories.filter({ hasText: 'IT Hardware' })).toContainText('$6,646.72');
   });
 
+  test('after Accept, a link opens the spend table filtered to that category', async ({ page }) => {
+    await suggest(page);
+    await row(page, 'Train ticket').getByRole('button', { name: 'Accept' }).click();
+    await status(page, 'Set Travel on 1 line').getByRole('link', { name: 'See Travel in the spend table' }).click();
+    await expect(page).toHaveURL(/\/spend\?category=Travel$/);
+    await expect(page.getByLabel('Category')).toHaveValue('Travel');
+  });
+
   test('Reject hides the suggestion; the line stays uncategorized and is not suggested again', async ({ page }) => {
     await suggest(page);
     await row(page, 'Train ticket').getByRole('button', { name: 'Reject' }).click();

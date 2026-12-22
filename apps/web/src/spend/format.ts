@@ -22,3 +22,8 @@ const shareFormat = new Intl.NumberFormat('en-US', { style: 'percent', minimumFr
 
 /** 0.6378 → "63.8%". For shares of spend, which are ratios for display, not money. */
 export const formatShare = (fraction: number) => shareFormat.format(fraction);
+
+const confidenceFormat = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 0 });
+
+/** 0.87 → "87%". A classifier's confidence, shown as a whole percent. */
+export const formatConfidence = (confidence: number) => confidenceFormat.format(confidence);
