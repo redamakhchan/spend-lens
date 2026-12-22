@@ -1,0 +1,101 @@
+date,supplier_name,description,category,quantity,unit_price,amount,currency,business_unit
+2026-01-09,Hotspot Wifi Rentals,Bottled water delivery (5 gal),Utilities,5,13.58,67.90,USD,Operations
+2026-01-12,Gridline Electronics,Wireless keyboard and mouse set,IT Hardware,2,71.33,142.66,USD,Manufacturing
+2026-01-13,Vaultkey Passwords,Password manager seat (annual),Software & SaaS,5,41.02,205.10,USD,HR
+2026-13-05,Boxit Packaging,Pallet storage (per month),Logistics & Freight,11,22.46,247.06,USD,Marketing
+2026-01-16,Lumen Screens,Wireless keyboard and mouse set,IT Hardware,2,68.12,136.24,USD,HR
+2026-01-19,Ad Corner,Roll-up banner,Marketing,2,147.97,295.94,USD,Marketing
+2026-01-19,Nextday Parcel,Customs clearance fee,Logistics & Freight,2,188.47,376.94,USD,Operations
+2026-01-29,Pixelnote Apps,Password manager seat (annual),Software & SaaS,5,46.88,234.40,USD,Finance
+2026-02-04,Folder Factory,Archive boxes (pack of 10),Office Supplies,1,29.36,29.36,USD,Operations
+2026-02-05,Kumo Translation Services,Translation (per page),Professional Services,6,36.34,218.04,USD,Finance
+2026-02-06,Lumen Screens,Wireless keyboard and mouse set,IT Hardware,1,68.12,68.12,USD,Finance
+2026-02-06,Pest Patrol,Light bulbs (box of 20),Facilities & Maintenance,1,88.78,88.78,USD,Operations
+2026-02-10,Yellow Cab Co-op,Train ticket,Travel,1,127.16,127.16,USD,Sales
+2026-02-11,Chemcore Industrial,Packaging tape (case of 36),Raw Materials,9,44.35,399.15,USD,R&D
+2026-02-18,Nextday Parcel,"Cold storage (per pallet, monthly)",Logistics & Freight,11,37.69,414.59,USD,Operations
+2026-02-19,Signal Boost Repeaters,Generator rental (per day),Utilities,1,248.80,248.80,USD,HR
+2026-02-19,Marker Hub,Sticky notes (pack of 12),Office Supplies,1,17.56,17.56,USD,Operations
+2026-02-20,Corrugo Packaging,Plywood sheet 18mm,Raw Materials,74,47.94,3547.56,USD,Operations
+2026-03-03,Swift Notary,Tax preparation,Professional Services,1,195.13,195.13,USD,Finance
+2026-03-04,Crate & Haul,Moving service (per hour),Logistics & Freight,2,160.99,321.98,USD,Operations
+2026-03-05,Glove Box Safety,Packaging tape (case of 36),Raw Materials,1,54.06,54.06,USD,Manufacturing
+2026-03-06,Parkright Garages,Taxi fare,Travel,2,35.62,71.24,USD,HR
+2026-03-06,Parkright Garages,Airport parking (per day),Travel,2,25.44,50.88,USD,Sales
+2026-03-06,Kumo Translation Services,Notary fee,Professional Services,1,62.29,62.29,USD,Finance
+2026-03-09,Yellow Cab Co-op,Train ticket,Travel,1,127.16,127.16,USD,Marketing
+2026-03-10,Copperline Systems Limited,USB-C docking station,IT Hardware,2,226.29,452.58,USD,IT
+2026-03-10,Clearwater Utilities,"Mobile plan (per line, monthly)",,76,37.10,2819.60,USD,Operations
+2026-03-24,Gridline Electronics,Wireless keyboard and mouse set,IT Hardware,1,71.33,71.33,USD,IT
+2026-04-02,Spark Generator Hire,Bottled water delivery (5 gal),Utilities,4,12.73,50.92,USD,Operations
+2026-04-03,Bright Bulb Electric,Light bulbs (box of 20),,2,89.84,179.68,USD,Operations
+2026-04-07,Quick Drop Delivery,Pallet storage (per month),Logistics & Freight,10,19.41,194.10,USD,Operations
+2026-04-08,Daily Desk Store,Ballpoint pens (box of 50),Office Supplies,2,20.07,40.14,USD,Operations
+2026-04-08,Pixelnote Apps,Survey tool plan (monthly),Software & SaaS,1,50.79,50.79,USD,IT
+2026-04-09,Resin Corner,Industrial solvent (20L drum),Raw Materials,1,152.16,152.16,USD,Manufacturing
+2026-04-10,Recycle Right,Generator rental (per day),Utilities,1,225.54,225.54,USD,Operations
+2026-04-17,Brightpath Coaching,Translation (per page),Professional Services,-5,45.29,226.45,USD,R&D
+2026-04-17,Metrogas Supply,Bottled water delivery (5 gal),Utilities,7,10.23,71.61,USD,Operations
+2026-04-22,Local Movers,Pallet storage (per month),Logistics & Freight,11,20.13,221.43,USD,Operations
+2026-04-24,Daily Desk Store,Sticky notes (pack of 12),Office Supplies,1,15.61,15.61,USD,Operations
+2026-04-27,Shutter Studio Photo,Roll-up banner,Marketing,2,156.19,312.38,USD,Marketing
+2026-04-28,Spark Generator Hire,Bottled water delivery (5 gal),Utilities,4,12.73,50.92,USD,Operations
+2026-04-29,Crate & Haul,Courier delivery (same day),Logistics & Freight,2,60.37,120.74,USD,Manufacturing
+2026-05-01,Folder Factory,Archive boxes (pack of 10),Office Supplies,1,29.36,29.36,USD,IT
+2026-05-04,Glove Box Safety,Packaging tape (case of 36),Raw Materials,1,54.06,54.06,USD,Manufacturing
+2026-05-04,Clearcal Scheduling,Antivirus license (annual),Software & SaaS,11,53.84,592.24,USD,IT
+2026-05-07,Sandpaper Supply Co,Plywood sheet 18mm,Raw Materials,10,56.35,563.50,USD,IT
+2026-05-08,Coolwater Dispensers,"Mobile plan (per line, monthly)",Utilities,6,44.99,269.94,USD,Manufacturing
+2026-05-14,Pest Patrol,Light bulbs (box of 20),Facilities & Maintenance,1,88.78,88.78,USD,R&D
+2026-05-22,Ironbark Technologies,HDMI cable 2m,IT Hardware,21,11.15,234.15,USD,IT
+2026-05-26,Nextday Parcel,Customs clearance fee,Logistics & Freight,1,188.47,188.47,USD,Manufacturing
+2026-05-26,Paperclip Express,Copy paper A4 (box of 5 reams),Office Supplies,3,35.93,107.79,USD,Marketing
+2026-05-28,Copperline Systems Ltd,Wireless keyboard and mouse set,IT Hardware,5,77.41,387.05,USD,IT
+2026-06-02,Resin Corner,Packaging tape (case of 36),,2,57.06,114.12,USD,Manufacturing
+2026-06-10,Tagline Copywriting,Branded pens (per 100),Marketing,1,107.70,107.70,USD,Sales
+2026-06-19,Gridpower Energy Inc.,Natural gas (monthly),Utilities,1,2332.66,2332.66,USD,Operations
+2026-06-26,Coolwater Dispensers,Bottled water delivery (5 gal),Utilities,5,14.21,71.05,USD,Operations
+2026-07-06,Airport Express Shuttle,Car rental (per day),Travel,1,70.85,70.85,USD,Marketing
+2026-07-07,Bistro Central,Train ticket,,2,110.09,220.18,USD,R&D
+2026-07-07,Parkright Garages,Taxi fare,Travel,2,35.62,71.24,USD,Sales
+2026-07-16,Keymaster Locksmiths,Light bulbs (box of 20),Facilities & Maintenance,1,86.84,86.84,USD,Manufacturing
+2026-07-17,Cable Corner,Laptop battery replacement,IT Hardware,2,104.74,209.48,USD,IT
+2026-07-22,Shutter Studio Photo,Branded pens (per 100),Marketing,2,110.64,221.28,USD,Marketing
+2026-07-31,Window Wizards,Pest control visit,Facilities & Maintenance,2,204.37,408.74,USD,Operations
+2026-08-07,Airport Express Shuttle,Car rental (per day),Travel,1,70.85,70.85,USD,Finance
+2026-08-07,Folder Factory,Archive boxes (pack of 10),Office Supplies,1,29.36,29.36,USD,Operations
+2026-08-10,Glove Box Safety,Packaging tape (case of 36),Raw Materials,2,54.06,108.12,USD,Manufacturing
+2026-08-19,Hotspot Wifi Rentals,Bottled water delivery (5 gal),Utilities,5,13.58,67.90,USD,Operations
+2026-08-21,Steelbridge Metals Ltd,Industrial solvent (20L drum),Raw Materials,6,120.62,723.72,USD,Manufacturing
+2026-08-27,Metro Ride,Airport parking (per day),Travel,2,28.58,57.16,USD,Sales
+2026-08-31,ByteBox Supply,USB-C docking station,IT Hardware,2,239.12,478.24,USD,HR
+2026-09-02,Recycle Right,Generator rental (per day),Utilities,2,225.54,451.08,USD,Operations
+2026-09-02,Paperclip Express,Sticky notes (pack of 12),Office Supplies,2,15.72,31.44,USD,Operations
+2026-09-04,Aqua Pure Water Delivery,Bottled water delivery (5 gal),Utilities,4,14.57,58.28,USD,Finance
+2026-09-10,Atlas Facility Services SARL,Pest control visit,Facilities & Maintenance,2,183.60,367.20,USD,Manufacturing
+2026-09-11,Crate & Haul,Moving service (per hour),Logistics & Freight,3,160.99,482.97,USD,IT
+2026-09-11,Resin Corner,Industrial solvent (20L drum),Raw Materials,2,152.16,304.32,USD,Finance
+2026-09-21,Tinytask Software,Password manager seat (annual),Software & SaaS,5,44.89,224.45,USD,Sales
+2026-09-22,Papyrus Office Supply,Ergonomic office chair,Office Supplies,7,321.02,2247.14,USD,IT
+2026-09-28,Yellow Cab Co-op,Car rental (per day),Travel,2,93.69,187.38,USD,Marketing
+2026-09-28,Marker Hub,Sticky notes (pack of 12),Office Supplies,1,17.56,17.56,USD,HR
+2026-09-30,Crate & Haul,Courier delivery (same day),Logistics & Freight,2,60.37,120.74,USD,Operations
+2026-10-05,Harbor Hotels Group,Business meal,Travel,8,64.17,513.36,USD,Sales
+2026-10-14,Folder Factory,Ballpoint pens (box of 50),Office Supplies,2,18.88,37.76,USD,Operations
+2026-10-22,Crate & Haul,Courier delivery (same day),Logistics & Freight,2,60.37,120.74,USD,Operations
+2026-10-23,Hotspot Wifi Rentals,Bottled water delivery (5 gal),Utilities,5,13.58,67.90,USD,Operations
+2026-10-30,Folder Factory,Archive boxes (pack of 10),Office Supplies,1,29.36,29.36,USD,Operations
+2026-11-02,Metro Ride,Airport parking (per day),Travel,1,28.58,28.58,USD,Sales
+2026-11-06,Signalpath Analytics,Survey tool plan (monthly),Software & SaaS,2,35.70,71.40,USD,IT
+2026-11-16,Transcontinental Freight Ltd,Parcel shipment,Logistics & Freight,13,14.50,188.50,USD,IT
+2026-11-18,Crate & Haul,Moving service (per hour),Logistics & Freight,3,160.99,482.97,USD,Marketing
+2026-11-19,Quantia Advisory,Recruitment fee (per hire),Professional Services,1,8454.18,8454.18,USD,Finance
+2026-11-20,Folder Factory,Archive boxes (pack of 10),Office Supplies,2,29.36,58.72,USD,Operations
+2026-11-27,Tagline Copywriting,Roll-up banner,Marketing,1,152.05,152.05,USD,Marketing
+2026-12-04,Clearview Audit Partners,Tax preparation,Professional Services,1,217.98,217.98,USD,Finance
+2026-12-09,Vertex Computing Inc,Network switch 24-port,IT Hardware,3,457.99,1373.97,USD,IT
+2026-12-10,Safeguard Security Services,Plumbing repair call-out,Facilities & Maintenance,1,183.67,183.67,USD,Operations
+2026-12-11,Recycle Right,"Mobile plan (per line, monthly)",Utilities,5,45.11,225.55,USD,Operations
+2026-12-11,Vaultkey Passwords,Antivirus license (annual),Software & SaaS,10,51.28,512.80,USD,IT
+2026-12-25,Coolwater Dispensers,"Mobile plan (per line, monthly)",Utilities,5,44.99,224.95,USD,Operations
+2026-12-25,Glove Box Safety,Packaging tape (case of 36),Raw Materials,1,54.06,54.06,USD,Manufacturing

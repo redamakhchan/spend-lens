@@ -13,6 +13,9 @@ Procurement spend explorer. TypeScript monorepo (pnpm workspaces).
 - `docker compose up -d`: start Postgres (host port 5435)
 - `pnpm dev`: start web (5173, proxies `/api` to the API) and api (3001)
 - `pnpm typecheck`, `pnpm test` (Vitest), `pnpm e2e` (Playwright)
+- `pnpm test` needs Postgres up: API tests use a separate `<db>_test` database, created and migrated automatically
+- DB schema: `apps/api/src/db/schema.ts` (Drizzle). After changing it, `pnpm --filter @spend-lens/api db:generate` and commit the SQL in `apps/api/drizzle/`; the API runs migrations on start
+- `pnpm seed`: write `data/invoice-lines.csv` (20,000 deterministic lines)
 - One unit test: `pnpm --filter @spend-lens/api exec vitest run -t "health"`
 - One e2e test: `pnpm e2e -g "home page"`; debug with `pnpm e2e --ui` or `--trace on`
 
