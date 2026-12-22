@@ -2,6 +2,7 @@ import { NavLink, Route, Routes } from 'react-router';
 import { HomePage } from './HomePage';
 import { OverviewPage } from './overview/OverviewPage';
 import { SpendPage } from './spend/SpendPage';
+import { SuppliersPage } from './suppliers/SuppliersPage';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-1.5 text-sm font-medium ${
@@ -23,12 +24,16 @@ export function App() {
           <NavLink to="/spend" className={navClass}>
             Spend table
           </NavLink>
+          <NavLink to="/suppliers" className={navClass}>
+            Suppliers
+          </NavLink>
         </nav>
       </header>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/overview" element={<OverviewPage />} />
         <Route path="/spend" element={<SpendPage />} />
+        <Route path="/suppliers" element={<SuppliersPage />} />
       </Routes>
     </div>
   );

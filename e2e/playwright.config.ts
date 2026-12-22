@@ -24,8 +24,8 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   // Imports replace all data, so the order matters:
-  // setup loads the 200-row fixture → read-only tests run in parallel → import tests change the data.
-  // A failure in `read` skips `import`.
+  // setup loads the 200-row fixture → read-only tests run in parallel → cleanup (supplier merges,
+  // own fixture, one at a time) → import tests change the data. A failure skips the later projects.
   projects: [
     { name: 'setup', testMatch: /data\.setup\.ts/ },
     {
@@ -35,9 +35,17 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
+      name: 'cleanup',
+      testMatch: /suppliers\.spec\.ts/,
+      dependencies: ['read'],
+      // The tests share one database and change it: one worker, even with --repeat-each.
+      workers: 1,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
       name: 'import',
       testMatch: /import\.spec\.ts/,
-      dependencies: ['read'],
+      dependencies: ['cleanup'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],

@@ -2,7 +2,7 @@
 
 Procurement spend explorer. TypeScript monorepo (pnpm workspaces).
 
-- `apps/web`: React + Vite front end; routes `/` (health, CSV import), `/overview` (totals, charts; Recharts) and `/spend` (table; all state in the URL, parsed with the shared `SpendQuery`)
+- `apps/web`: React + Vite front end; routes `/` (health, CSV import), `/overview` (totals, charts; Recharts), `/spend` (table; all state in the URL, parsed with the shared `SpendQuery`) and `/suppliers` (duplicate-name groups, merge and undo)
 - `apps/api`: Fastify API (`buildApp()` in `src/app.ts`, listener in `src/server.ts`)
 - `packages/shared`: Zod schemas and types used by web and api (exported as TS source, no build)
 - `e2e`: Playwright tests; its config starts both apps
@@ -18,7 +18,7 @@ Procurement spend explorer. TypeScript monorepo (pnpm workspaces).
 - `pnpm seed`: write `data/invoice-lines.csv` (20,000 deterministic lines)
 - One unit test: `pnpm --filter @spend-lens/api exec vitest run -t "health"`
 - One e2e test: `pnpm e2e -g "home page"`; debug with `pnpm e2e --ui` or `--trace on`
-- e2e projects run in order: `setup` (imports `e2e/fixtures/invoice-lines-200.csv`) → `read` (home, spend) → `import` (replaces data). Locally e2e reuses the dev servers, so it **replaces your dev data**; restore with `pnpm seed` and re-import `data/invoice-lines.csv`
+- e2e projects run in order: `setup` (imports `e2e/fixtures/invoice-lines-200.csv`) → `read` (home, spend, overview) → `cleanup` (supplier merges; re-imports its own fixture per test, one worker) → `import` (replaces data). Locally e2e reuses the dev servers, so it **replaces your dev data**; restore with `pnpm seed` and re-import `data/invoice-lines.csv`
 
 ## Rules
 - Work from the ticket's acceptance criteria. Propose a plan before writing code.

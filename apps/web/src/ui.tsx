@@ -4,6 +4,12 @@ export const buttonClass =
   'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium shadow-sm hover:bg-slate-50 ' +
   'disabled:cursor-not-allowed disabled:opacity-40';
 
+/** The main action of a section. (Not buttonClass plus colours: with two classes setting the
+ * same property, Tailwind's CSS order decides, not the order in the class string.) */
+export const primaryButtonClass =
+  'rounded-md border border-teal-700 bg-teal-700 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-teal-800 ' +
+  'disabled:cursor-not-allowed disabled:opacity-40';
+
 /** A dashed panel for empty states. */
 export function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
