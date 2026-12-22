@@ -112,7 +112,9 @@ test.describe('overview', () => {
     await open(page);
     await categories(page).getByRole('link', { name: 'IT Hardware', exact: true }).click();
     await expect(page).toHaveURL(/\/spend\?category=IT\+Hardware$/);
-    await expect(page.getByLabel('Category')).toHaveValue('IT Hardware');
+    // By role, not getByLabel('Category'): that also matches the overview's "Spend by category"
+    // section, which can still be mounted for a moment after the URL changes.
+    await expect(page.getByRole('combobox', { name: 'Category', exact: true })).toHaveValue('IT Hardware');
     await showing(page, 'Showing 1–23 of 23');
   });
 

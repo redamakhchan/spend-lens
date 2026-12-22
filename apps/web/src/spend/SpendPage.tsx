@@ -1,23 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { hasFilters, PAGE_SIZE, toSpendSearch } from '@spend-lens/shared';
+import { buttonClass, ErrorPanel, Panel } from '../ui';
 import { FilterBar } from './FilterBar';
 import { SpendTable } from './SpendTable';
 import { formatCount } from './format';
 import { useSpendPage, useSpendUrl } from './useSpendQuery';
-
-const buttonClass =
-  'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium shadow-sm hover:bg-slate-50 ' +
-  'disabled:cursor-not-allowed disabled:opacity-40';
-
-function Panel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-      <p className="font-medium text-slate-900">{title}</p>
-      <div className="mt-3 text-sm text-slate-600">{children}</div>
-    </div>
-  );
-}
 
 export function SpendPage() {
   const { query, update } = useSpendUrl();
@@ -85,13 +73,7 @@ export function SpendPage() {
       <FilterBar query={query} update={update} />
 
       {result.isError ? (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-6 py-8 text-center">
-          <p className="font-medium text-red-800">Couldn't load invoice lines</p>
-          <p className="mt-1 text-sm text-red-700">Check that the API is running, then try again.</p>
-          <button type="button" onClick={() => void result.refetch()} className={`${buttonClass} mt-4`}>
-            Try again
-          </button>
-        </div>
+        <ErrorPanel title="Couldn't load invoice lines" onRetry={() => void result.refetch()} />
       ) : (
         <>
           <SpendTable
