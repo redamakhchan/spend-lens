@@ -257,7 +257,7 @@ flowchart LR
 | SL-7 Savings view | [#7](https://github.com/redamakhchan/spend-lens/pull/7) |
 | SL-8 AI category suggestions (keywords, Claude, OpenAI) | [#8](https://github.com/redamakhchan/spend-lens/pull/8) |
 | SL-9 Indexes on invoice_lines, measured and tested | [#9](https://github.com/redamakhchan/spend-lens/pull/9) |
-| SL-10 This README | |
+| SL-10 This README | [#10](https://github.com/redamakhchan/spend-lens/pull/10) |
 
 ## Stack
 
