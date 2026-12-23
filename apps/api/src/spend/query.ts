@@ -38,10 +38,13 @@ export function spendFilters(q: SpendQuery): SQL | undefined {
 /**
  * Sorted column, then id in the same direction, so the order is total and pages never
  * overlap or skip a row. Empty values (only category can be empty) sort last either way.
+ * `nulls last` is added for category only: on a column that can't be empty it changes nothing
+ * but stops Postgres reading an index backwards (newest first on the (date, id) index).
  */
 export function spendOrder(q: SpendQuery): SQL[] {
   const dir = sql.raw(q.dir === 'asc' ? 'asc' : 'desc');
-  return [sql`${SORTABLE[q.sort]} ${dir} nulls last`, sql`${invoiceLines.id} ${dir}`];
+  const nulls = sql.raw(q.sort === 'category' ? ' nulls last' : '');
+  return [sql`${SORTABLE[q.sort]} ${dir}${nulls}`, sql`${invoiceLines.id} ${dir}`];
 }
 
 /** One page of lines plus the number matching the filters, read from one snapshot. */

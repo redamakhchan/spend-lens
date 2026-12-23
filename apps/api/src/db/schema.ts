@@ -16,7 +16,9 @@ export const imports = pgTable('imports', {
  * quantity up to 1,000,000), so a row that passes validation always fits.
  * Money columns come back as strings ("1234.50"): no floats anywhere.
  */
-export const invoiceLines = pgTable('invoice_lines', {
+export const invoiceLines = pgTable(
+  'invoice_lines',
+  {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   importId: integer()
     .notNull()
@@ -30,7 +32,19 @@ export const invoiceLines = pgTable('invoice_lines', {
   amount: numeric({ precision: 14, scale: 2 }).notNull(),
   currency: char({ length: 3 }).notNull(),
   businessUnit: text().notNull(),
-});
+  },
+  // Measured at 20,000 and 500,000 lines (SL-9; `pnpm --filter @spend-lens/api bench`). Totals over
+  // a whole currency or year (overview, savings, supplier groups) read every line: no index helps them.
+  // Each index is checked against its queries in indexes.test.ts.
+  (t) => [
+    // The spend table's default sort (newest first, read backwards), its paging and date filters.
+    index('invoice_lines_date_id_idx').on(t.date, t.id),
+    // Uncategorized lines only (small): the categorize run, list and counts, Accept, the "none" filter.
+    index('invoice_lines_uncategorized_description_idx').on(t.description).where(sql`${t.category} is null`),
+    // The supplier "contains" filter (ilike '%…%'), for 3 characters or more. Needs pg_trgm (0003).
+    index('invoice_lines_supplier_name_trgm_idx').using('gin', t.supplierName.op('gin_trgm_ops')),
+  ],
+);
 
 /**
  * One row per supplier merge that has not been undone. A merge rewrites supplier_name on its

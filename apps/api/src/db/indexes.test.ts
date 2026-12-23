@@ -22,26 +22,30 @@ const INDEXES = {
   supplierTrgm: 'invoice_lines_supplier_name_trgm_idx',
 } as const;
 
-type PlanNode = { 'Index Name'?: string; Plans?: PlanNode[] };
+type PlanNode = { 'Node Type': string; 'Index Name'?: string; Plans?: PlanNode[] };
 
 /**
- * The names of every index in the query's plan, with sequential scans turned off. A query
- * builder is passed as its SQL: embedded as is, Drizzle would wrap it in parentheses.
+ * The query's plan with sequential scans turned off: every node type, and every index used.
+ * A query builder is passed as its SQL: embedded as is, Drizzle would wrap it in parentheses.
  */
-async function indexesUsed(query: SQL | { getSQL(): SQL }): Promise<string[]> {
+async function plan(query: SQL | { getSQL(): SQL }): Promise<{ nodes: string[]; indexes: string[] }> {
   const statement = 'getSQL' in query ? query.getSQL() : query;
   return db.transaction(async (tx) => {
     await tx.execute(sql`set local enable_seqscan = off`);
     const [row] = (await tx.execute(sql`explain (format json) ${statement}`)) as unknown as { 'QUERY PLAN': { Plan: PlanNode }[] }[];
-    const names: string[] = [];
+    const nodes: string[] = [];
+    const indexes: string[] = [];
     const walk = (node: PlanNode) => {
-      if (node['Index Name']) names.push(node['Index Name']);
+      nodes.push(node['Node Type']);
+      if (node['Index Name']) indexes.push(node['Index Name']);
       node.Plans?.forEach(walk);
     };
     walk(row!['QUERY PLAN'][0]!.Plan);
-    return names;
+    return { nodes, indexes };
   });
 }
+
+const indexesUsed = async (query: Parameters<typeof plan>[0]) => (await plan(query)).indexes;
 
 /** The spend table's page query, as the route builds it. */
 const spendPage = (over: Partial<SpendQuery>) => {
@@ -61,14 +65,18 @@ describe('invoice_lines indexes are usable by their queries', () => {
     expect(await indexesUsed(byId)).toEqual(['invoice_lines_pkey']);
   });
 
-  describe(`${INDEXES.dateId}: the spend table by date`, () => {
+  describe(`${INDEXES.dateId}: the spend table by date, read in index order (no sort step)`, () => {
+    // Using the index isn't enough: Postgres can read all of it as a cheap full scan, then sort.
+    // The page must come straight from the index order, so only 50 rows (plus the offset) are read.
     it.each([
       ['newest first (the default)', {}],
       ['oldest first', { dir: 'asc' as const }],
       ['a later page', { page: 7 }],
       ['a date range', { from: '2026-03-02', to: '2026-03-08' }],
     ])('%s', async (_name, over) => {
-      expect(await indexesUsed(spendPage(over))).toContain(INDEXES.dateId);
+      const { nodes, indexes } = await plan(spendPage(over));
+      expect(indexes).toContain(INDEXES.dateId);
+      expect(nodes.filter((n) => n.includes('Sort'))).toEqual([]);
     });
   });
 

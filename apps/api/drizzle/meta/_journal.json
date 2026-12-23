@@ -22,6 +22,20 @@
       "when": 1797953776755,
       "tag": "0002_category_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798022221416,
+      "tag": "0003_pg_trgm",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798022231544,
+      "tag": "0004_invoice_lines_indexes",
+      "breakpoints": true
     }
   ]
 }
