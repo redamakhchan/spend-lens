@@ -40,10 +40,7 @@ const perCurrency = sql`per_currency as (
  * Uncategorized descriptions that have no suggestion yet (pending, accepted or rejected), largest
  * spend first, each with its supplier names (the classifier sends the first few as context).
  */
-export async function findUnsuggested(db: Db): Promise<ClassifyItem[]> {
-  return rows<ClassifyItem>(
-    db,
-    sql`with ${perCurrency},
+export const UNSUGGESTED_QUERY = sql`with ${perCurrency},
         todo as (
           select description, max(amount) as amount from per_currency
           where not exists (select 1 from category_suggestions s where s.description = per_currency.description)
@@ -52,8 +49,10 @@ export async function findUnsuggested(db: Db): Promise<ClassifyItem[]> {
                (select array_agg(distinct l.supplier_name order by l.supplier_name) from invoice_lines l
                 where l.description = todo.description and l.category is null) as suppliers
         from todo
-        order by todo.amount desc, todo.description asc`,
-  );
+        order by todo.amount desc, todo.description asc`;
+
+export async function findUnsuggested(db: Db): Promise<ClassifyItem[]> {
+  return rows<ClassifyItem>(db, UNSUGGESTED_QUERY);
 }
 
 /**
@@ -79,18 +78,22 @@ export async function saveSuggestions(
   return added.length;
 }
 
+/** What is left to categorize: all lines, and the uncategorized lines and descriptions. */
+export const COUNTS_QUERY = sql`select count(*)::int as "allLines",
+         (count(*) filter (where category is null))::int as lines,
+         (count(distinct description) filter (where category is null))::int as descriptions
+  from invoice_lines`;
+
+/** The lines an accepted suggestion changes: this exact description, no category yet. */
+export const uncategorizedWith = (description: string) =>
+  and(eq(invoiceLines.description, description), isNull(invoiceLines.category));
+
 const SNAPSHOT = { isolationLevel: 'repeatable read', accessMode: 'read only' } as const;
 
 /** Pending suggestions for descriptions that still have uncategorized lines, largest spend first. */
 export async function findSuggestions(db: Db, page: number, classifier: ClassifierInfo): Promise<CategorySuggestions> {
   return db.transaction(async (tx) => {
-    const [counts] = await rows<{ allLines: number; lines: number; descriptions: number }>(
-      tx,
-      sql`select count(*)::int as "allLines",
-                 (count(*) filter (where category is null))::int as lines,
-                 (count(distinct description) filter (where category is null))::int as descriptions
-          from invoice_lines`,
-    );
+    const [counts] = await rows<{ allLines: number; lines: number; descriptions: number }>(tx, COUNTS_QUERY);
     const pending = sql`pending as (
       select s.id, s.description, s.category, s.confidence::float8 as confidence, s.source,
              p.currency, p.amount, p.lines
@@ -137,7 +140,7 @@ export async function acceptSuggestion(db: Db, id: number): Promise<SuggestionAc
     const changed = await tx
       .update(invoiceLines)
       .set({ category: s.category })
-      .where(and(eq(invoiceLines.description, s.description), isNull(invoiceLines.category)))
+      .where(uncategorizedWith(s.description))
       .returning({ id: invoiceLines.id });
     await tx.update(categorySuggestions).set({ status: 'accepted' }).where(eq(categorySuggestions.id, id));
     return { description: s.description, category: s.category, lines: changed.length };
