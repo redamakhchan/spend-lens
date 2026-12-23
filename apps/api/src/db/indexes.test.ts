@@ -8,9 +8,12 @@ import { invoiceLines } from './schema';
 
 /*
  * Each index is checked against the query it was added for, built by the same code as the
- * route. The test tables are tiny, so Postgres would read them whole anyway; sequential scans
- * are turned off to ask "can this query use the index?". A change to a query that stops it
- * matching its index (like `nulls last` on a column that can't be empty) fails here.
+ * route. Plans are chosen by estimated cost, which depends on table statistics (a fresh test
+ * database and one that once held 20,000 lines plan differently), so the test doesn't ask
+ * "would Postgres pick this index?" but "is there a plan that uses it?": sequential scans and
+ * sorts are turned off, and Postgres only falls back to them when no other plan exists. A change
+ * to a query that stops it matching its index (like `nulls last` on a column that can't be
+ * empty) fails here.
  * Measured gains: docs in the SL-9 plan; `pnpm --filter @spend-lens/api bench` reproduces them.
  */
 
@@ -25,13 +28,14 @@ const INDEXES = {
 type PlanNode = { 'Node Type': string; 'Index Name'?: string; Plans?: PlanNode[] };
 
 /**
- * The query's plan with sequential scans turned off: every node type, and every index used.
+ * The query's plan with sequential scans and sorts turned off: every node type, and every index used.
  * A query builder is passed as its SQL: embedded as is, Drizzle would wrap it in parentheses.
  */
 async function plan(query: SQL | { getSQL(): SQL }): Promise<{ nodes: string[]; indexes: string[] }> {
   const statement = 'getSQL' in query ? query.getSQL() : query;
   return db.transaction(async (tx) => {
     await tx.execute(sql`set local enable_seqscan = off`);
+    await tx.execute(sql`set local enable_sort = off`);
     const [row] = (await tx.execute(sql`explain (format json) ${statement}`)) as unknown as { 'QUERY PLAN': { Plan: PlanNode }[] }[];
     const nodes: string[] = [];
     const indexes: string[] = [];
