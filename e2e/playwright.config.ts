@@ -5,9 +5,12 @@ try {
   process.loadEnvFile(new URL('../.env', import.meta.url));
 } catch {}
 
-// WSL with networkingMode=mirrored: a closed 127.0.0.1 port hangs instead of
-// refusing, which stalls Playwright's server check. Set DEV_HOST=::1 there.
-const HOST = process.env.DEV_HOST ?? '127.0.0.1';
+// The e2e servers listen on their own host, not DEV_HOST: IPv6 loopback by default. Before
+// starting a server, Playwright connects to its port to check it's free. Under WSL with
+// networkingMode=mirrored, a closed 127.0.0.1 port that hasn't been used for a while doesn't
+// refuse, it hangs until the connect times out (~140 s per server); ::1 refuses at once.
+// E2E_HOST=127.0.0.1 for a machine without IPv6.
+const HOST = process.env.E2E_HOST ?? '::1';
 const URL_HOST = HOST.includes(':') ? `[${HOST}]` : HOST;
 const CI = Boolean(process.env.CI);
 
@@ -30,6 +33,7 @@ function e2eDatabaseUrl(): string {
 
 /** What the e2e API runs with, over the root .env: the dev settings never leak in. */
 const E2E_API_ENV = {
+  DEV_HOST: HOST,
   API_PORT: String(API_PORT),
   DATABASE_URL: e2eDatabaseUrl(),
   CLASSIFIER: 'keywords',
@@ -94,7 +98,7 @@ export default defineConfig({
     {
       command: 'pnpm --filter @spend-lens/web dev',
       url: `http://${URL_HOST}:${WEB_PORT}`,
-      env: { API_PORT: String(API_PORT), WEB_PORT: String(WEB_PORT) },
+      env: { DEV_HOST: HOST, API_PORT: String(API_PORT), WEB_PORT: String(WEB_PORT) },
       reuseExistingServer: false,
       cwd: '..',
     },
