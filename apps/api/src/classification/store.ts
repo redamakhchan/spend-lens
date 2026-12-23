@@ -44,11 +44,14 @@ export const UNSUGGESTED_QUERY = sql`with ${perCurrency},
         todo as (
           select description, max(amount) as amount from per_currency
           where not exists (select 1 from category_suggestions s where s.description = per_currency.description)
-          group by description)
-        select todo.description,
-               (select array_agg(distinct l.supplier_name order by l.supplier_name) from invoice_lines l
-                where l.description = todo.description and l.category is null) as suppliers
-        from todo
+          group by description),
+        suppliers as (
+          select l.description, array_agg(distinct l.supplier_name order by l.supplier_name) as suppliers
+          from invoice_lines l join todo on todo.description = l.description
+          where l.category is null
+          group by l.description)
+        select todo.description, suppliers.suppliers
+        from todo join suppliers on suppliers.description = todo.description
         order by todo.amount desc, todo.description asc`;
 
 export async function findUnsuggested(db: Db): Promise<ClassifyItem[]> {
@@ -78,11 +81,13 @@ export async function saveSuggestions(
   return added.length;
 }
 
-/** What is left to categorize: all lines, and the uncategorized lines and descriptions. */
-export const COUNTS_QUERY = sql`select count(*)::int as "allLines",
-         (count(*) filter (where category is null))::int as lines,
-         (count(distinct description) filter (where category is null))::int as descriptions
-  from invoice_lines`;
+/**
+ * Whether anything is imported, and what is left to categorize. Only the uncategorized lines are
+ * read (the partial index), not the whole table.
+ */
+export const COUNTS_QUERY = sql`select exists (select 1 from invoice_lines) as "anyLines",
+         count(*)::int as lines, count(distinct description)::int as descriptions
+  from invoice_lines where category is null`;
 
 /** The lines an accepted suggestion changes: this exact description, no category yet. */
 export const uncategorizedWith = (description: string) =>
@@ -93,7 +98,7 @@ const SNAPSHOT = { isolationLevel: 'repeatable read', accessMode: 'read only' } 
 /** Pending suggestions for descriptions that still have uncategorized lines, largest spend first. */
 export async function findSuggestions(db: Db, page: number, classifier: ClassifierInfo): Promise<CategorySuggestions> {
   return db.transaction(async (tx) => {
-    const [counts] = await rows<{ allLines: number; lines: number; descriptions: number }>(tx, COUNTS_QUERY);
+    const [counts] = await rows<{ anyLines: boolean; lines: number; descriptions: number }>(tx, COUNTS_QUERY);
     const pending = sql`pending as (
       select s.id, s.description, s.category, s.confidence::float8 as confidence, s.source,
              p.currency, p.amount, p.lines
@@ -113,7 +118,7 @@ export async function findSuggestions(db: Db, page: number, classifier: Classifi
     );
     return {
       classifier,
-      nothingImported: counts!.allLines === 0,
+      nothingImported: !counts!.anyLines,
       uncategorized: { lines: counts!.lines, descriptions: counts!.descriptions },
       total: total!.n,
       page,
